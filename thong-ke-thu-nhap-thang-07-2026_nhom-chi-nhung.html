@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thống kê tháng 07/2026</title>
+<style>
+:root{--bg:#f7f7fb;--card:#fff;--ink:#0f172a;--muted:#475569;--accent:#2563eb;--accent2:#10b981;--border:#e5e7eb}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto}
+.wrap{display:grid;grid-template-columns:280px 1fr 420px;gap:16px;max-width:1280px;margin:24px auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+.pane{padding:16px} h1{font-size:22px;margin:0 0 8px} h2{font-size:16px;margin:0 0 8px;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.item{padding:12px 14px;border:1px solid var(--border);border-radius:12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item.active{border-color:var(--accent);outline:2px solid rgba(37,99,235,.15);background:#f2f6ff}
+.badge{font-size:12px;color:#fff;background:var(--accent);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{font-weight:700;text-align:center;padding:8px 0;color:var(--muted)}
+.day{height:80px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:6px;position:relative}
+.day .d{position:absolute;top:6px;right:8px;font-size:12px;color:var(--muted)}
+.day.has{border-color:var(--accent2);box-shadow:inset 0 0 0 2px rgba(16,185,129,.2)}
+.pill{position:absolute;left:6px;bottom:6px;font-size:11px;background:var(--accent2);color:#fff;border-radius:999px;padding:2px 6px}
+.divider{height:1px;background:var(--border);margin:12px 0}.total{font-size:22px;font-weight:800}
+.topbar{display:none}.select{width:100%;padding:12px;border:1px solid var(--border);border-radius:12px;background:#fff;font-size:16px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;gap:12px;margin:12px auto}.topbar{display:block;position:sticky;top:0;z-index:10;background:var(--bg);padding:12px 0}#left{display:none}.day{height:64px}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="pane card"><div style="font-weight:700">Tháng 07/2026 – Nhóm chị Nhung</div><select id="mobileSelect" class="select"></select></div></div>
+<div class="wrap">
+<aside class="card pane" id="left"><h1>Tháng 07/2026</h1><h2>Nhóm chị Nhung</h2><div id="classList" class="list"></div></aside>
+<main class="card pane"><h2>Lịch tháng 07/2026</h2><div id="dow" class="grid"></div><div id="days" class="grid"></div></main>
+<aside class="card pane">
+<h2>Thông tin lớp</h2>
+<div id="i_name" style="font-weight:700;margin-bottom:6px">—</div>
+<div><span style="color:var(--muted)">Học phí/buổi:</span> <span id="i_fee">—</span></div>
+<div><span style="color:var(--muted)">Số buổi:</span> <span id="i_count">—</span></div>
+<div><span style="color:var(--muted)">Tổng lớp:</span> <span id="i_sum">—</span></div>
+<div class="divider"></div><h2>Ngày đã ghi nhận</h2><ul id="i_dates"></ul>
+<div class="divider"></div><h2>Tổng tháng 07</h2><div id="grandTotal" class="total">2,840,000 VND</div>
+</aside>
+</div>
+<script>
+const data={"month": 7, "year": 2026, "classes": [{"id": "khoai", "name": "R103 – Khoai", "fee": 210000, "dates": ["2026-07-06", "2026-07-29"]}, {"id": "tri", "name": "Trí", "fee": 210000, "dates": ["2026-07-05", "2026-07-12"]}, {"id": "nguyenhan", "name": "Nguyên & Hân", "fee": 250000, "dates": ["2026-07-04", "2026-07-11"]}, {"id": "chilam", "name": "S105 – Chi & Lâm", "fee": 250000, "dates": ["2026-07-04", "2026-07-11", "2026-07-18"]}, {"id": "minhquyen", "name": "Minh & Quyên", "fee": 250000, "dates": ["2026-07-11"]}, {"id": "nguyennhatanh", "name": "Nguyên & Nhật Anh", "fee": 250000, "dates": ["2026-07-08", "2026-07-29"]}]};
+const VN=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+const vnd=n=>n.toLocaleString('vi-VN')+' VND';
+const fmt=iso=>{const d=new Date(iso+'T00:00:00');return `${VN[d.getDay()]}, ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`};
+const list=document.getElementById('classList'),sel=document.getElementById('mobileSelect'),days=document.getElementById('days');
+let active=data.classes[0].id;
+data.classes.forEach(c=>{const x=document.createElement('div');x.className='item';x.dataset.id=c.id;x.innerHTML=`<span>${c.name}</span><span class="badge">${c.dates.length} buổi</span>`;x.onclick=()=>choose(c.id);list.appendChild(x);const o=document.createElement('option');o.value=c.id;o.textContent=c.name;sel.appendChild(o)});
+sel.onchange=e=>choose(e.target.value);
+['T2','T3','T4','T5','T6','T7','CN'].forEach(t=>{const x=document.createElement('div');x.className='dow';x.textContent=t;document.getElementById('dow').appendChild(x)});
+function choose(id){active=id;document.querySelectorAll('.item').forEach(x=>x.classList.toggle('active',x.dataset.id===id));sel.value=id;renderInfo();renderCal()}
+function renderInfo(){const c=data.classes.find(x=>x.id===active);document.getElementById('i_name').textContent=c.name;document.getElementById('i_fee').textContent=vnd(c.fee)+' / buổi';document.getElementById('i_count').textContent=c.dates.length+' buổi';document.getElementById('i_sum').textContent=vnd(c.fee*c.dates.length);document.getElementById('i_dates').innerHTML=c.dates.map(d=>`<li>${fmt(d)}</li>`).join('')}
+function renderCal(){days.innerHTML='';const first=new Date(data.year,data.month-1,1),last=new Date(data.year,data.month,0),pad=(first.getDay()+6)%7;for(let i=0;i<pad;i++){const e=document.createElement('div');e.className='day';e.style.visibility='hidden';days.appendChild(e)}const set=new Set(data.classes.find(x=>x.id===active).dates);for(let d=1;d<=last.getDate();d++){const e=document.createElement('div');e.className='day';const iso=`${data.year}-${String(data.month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;e.innerHTML=`<div class="d">${d}</div>`;if(set.has(iso)){e.classList.add('has');const p=document.createElement('div');p.className='pill';p.textContent='Đã ghi nhận';e.appendChild(p)}days.appendChild(e)}}
+choose(active);
+</script>
+</body>
+</html>
